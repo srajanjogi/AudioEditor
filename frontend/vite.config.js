@@ -7,8 +7,12 @@ export default defineConfig({
   server: {
     host: 'localhost',
     port: 5173,
+    strictPort: true,
     fs: {
       allow: ['..'],
+    },
+    headers: {
+      'Content-Security-Policy': "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: file: http://localhost:* https:;",
     },
   },
   preview: {

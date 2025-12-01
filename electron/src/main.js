@@ -38,7 +38,7 @@ async function createWindow() {
     height: 860,
     minWidth: 1024,
     minHeight: 720,
-    show: false,
+    show: true,
     backgroundColor: '#111826',
     autoHideMenuBar: true,
     webPreferences: {
@@ -50,13 +50,32 @@ async function createWindow() {
     },
   });
 
-  mainWindow.once('ready-to-show', () => {
-    mainWindow?.show();
+  // Log any errors
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+    console.error('Failed to load:', errorCode, errorDescription, validatedURL);
+    mainWindow.webContents.executeJavaScript(`
+      document.body.innerHTML = '<div style="padding: 20px; color: white; font-family: monospace;">
+        <h1>Failed to load</h1>
+        <p>Error: ${errorCode} - ${errorDescription}</p>
+        <p>URL: ${validatedURL}</p>
+        <p>Make sure the Vite dev server is running on http://localhost:5173</p>
+      </div>';
+    `);
+  });
+
+  mainWindow.webContents.on('console-message', (event, level, message) => {
+    console.log(`[Console ${level}]:`, message);
   });
 
   if (isDev()) {
-    await mainWindow.loadURL(process.env.FRONTEND_URL);
-    mainWindow.webContents.openDevTools({ mode: 'detach' });
+    const devUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    console.log('Loading dev URL:', devUrl);
+    try {
+      await mainWindow.loadURL(devUrl);
+      mainWindow.webContents.openDevTools({ mode: 'detach' });
+    } catch (error) {
+      console.error('Error loading URL:', error);
+    }
   } else {
     const indexPath = path.join(getFrontendDist(), 'index.html');
     await mainWindow.loadFile(indexPath);

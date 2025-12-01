@@ -2,13 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import './App.css';
 
-const AVAILABLE_FORMATS = [
-  { id: 'wav', label: 'WAV (lossless)' },
-  { id: 'mp3', label: 'MP3 (universal)' },
-  { id: 'flac', label: 'FLAC (archival)' },
-  { id: 'aac', label: 'AAC (mobile friendly)' },
-];
-
 const DEFAULT_FADES = {
   in: 2,
   out: 2,
@@ -239,15 +232,6 @@ function App() {
               </div>
               <div className="meta-grid">
                 <span>
-                  Codec <strong>{metadata?.codec || 'n/a'}</strong>
-                </span>
-                <span>
-                  Sample rate <strong>{metadata?.sampleRate || '--'} Hz</strong>
-                </span>
-                <span>
-                  Channels <strong>{metadata?.channels || '--'}</strong>
-                </span>
-                <span>
                   Duration <strong>{formatSeconds(metadata?.duration)}</strong>
                 </span>
               </div>
@@ -398,16 +382,6 @@ function App() {
 
             <div>
               <h3>Export</h3>
-              <label className="format-picker">
-                Format
-                <select value={targetFormat} onChange={(event) => setTargetFormat(event.target.value)}>
-                  {AVAILABLE_FORMATS.map((formatOption) => (
-                    <option value={formatOption.id} key={formatOption.id}>
-                      {formatOption.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
 
               <div className="stacked-buttons">
                 <button className="ghost" disabled={previewing} onClick={handlePreview}>
